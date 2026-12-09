@@ -60,8 +60,24 @@ export interface BoidsConfig {
     maxNeighbors: number;
     /** Random wander acceleration. */
     wander: number;
+    /**
+     * Per-boid spread of min/max speed (0 = all identical, 0.2 = ±20%).
+     * Gives the flock some natural unevenness.
+     */
+    speedVariance: number;
     /** Global time multiplier. */
     timeScale: number;
+    /**
+     * Gentle steer toward the screen centre, so most boids stay on-screen
+     * rather than drifting in the off-screen buffer. 0 = off.
+     */
+    centerWeight: number;
+    /**
+     * Where the centre pull starts, as a fraction of the way from the screen
+     * centre to its edge (elliptical). The pull ramps from 0 there to full
+     * strength at the viewport edge and stays full beyond it.
+     */
+    centerInner: number;
   };
 
   /** The "synthetic boid" that follows the cursor. */
@@ -77,6 +93,11 @@ export interface BoidsConfig {
     maxWeight: number;
     /** Extra gain on alignment and cohesion at full effect (1 = none). */
     forceBoost: number;
+    /**
+     * How fast the effect fades with distance: falloff = (1 - dist/radius)^exponent.
+     * 1 = linear, 2 = quadratic (strong near the cursor, weak at the edge).
+     */
+    falloffExponent: number;
     /** Smoothing rate for the cursor velocity, in 1/s. Higher reacts faster. */
     velocitySmoothing: number;
   };
@@ -99,6 +120,13 @@ export interface BoidsConfig {
     edgeFactor: number;
     /** Random angle added to each boid's direction, in radians. */
     jitter: number;
+    /** Random reduction of each boid's push speed (0 = none, 1 = anywhere from 0 to full). */
+    speedJitter: number;
+    /**
+     * 1 = the push replaces the boid's velocity outright; 0 = the push is
+     * added on top of its current velocity (keeps some momentum, looks more random).
+     */
+    override: number;
   };
 
   art: {
@@ -127,46 +155,52 @@ export interface BoidsConfig {
 
 export function createDefaultConfig(): BoidsConfig {
   return {
-    count: 5000,
+    count: 6000,
     world: {
-      areaPerBoid: 1100,
+      areaPerBoid: 800,
       minViewportScale: 1.3,
     },
     sim: {
-      visionRadius: 34,
-      separationRadius: 13,
+      visionRadius: 48,
+      separationRadius: 26,
       alignWeight: 1.0,
       cohesionWeight: 0.7,
-      separationWeight: 1.7,
-      maxSteer: 240,
-      minSpeed: 55,
-      maxSpeed: 130,
+      separationWeight: 2.0,
+      maxSteer: 360,
+      minSpeed: 83,
+      maxSpeed: 195,
       speedRecovery: 2.2,
       maxNeighbors: 32,
-      wander: 40,
+      wander: 110,
+      speedVariance: 0.18,
       timeScale: 1,
+      centerWeight: 0.15,
+      centerInner: 0.5,
     },
     mouse: {
-      influenceRadius: 160,
+      influenceRadius: 320,
       maxCursorSpeed: 1600,
-      maxWeight: 48,
-      forceBoost: 2.0,
+      maxWeight: 144,
+      forceBoost: 4.0,
+      falloffExponent: 2,
       velocitySmoothing: 10,
     },
     press: {
       radius: 200,
-      attractSpeed: 90,
+      attractSpeed: 135,
       attractRate: 2.5,
     },
     release: {
       radius: 240,
-      scatterSpeed: 620,
-      edgeFactor: 0.35,
-      jitter: 0.35,
+      scatterSpeed: 380,
+      edgeFactor: 0.3,
+      jitter: 1.0,
+      speedJitter: 0.7,
+      override: 0.4,
     },
     art: {
       sprite: chevronSpriteSheet(),
-      size: 9,
+      size: 16,
       sizeJitter: 0.35,
       aspect: 1.0,
       speedStretch: 0.25,

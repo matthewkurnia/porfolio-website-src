@@ -26,23 +26,27 @@ export async function attachDebugPanel(engine: BoidsEngine): Promise<() => void>
   sim.add(config.sim, "alignWeight", 0, 5, 0.05);
   sim.add(config.sim, "cohesionWeight", 0, 5, 0.05);
   sim.add(config.sim, "separationWeight", 0, 5, 0.05);
-  sim.add(config.sim, "maxSteer", 10, 1500, 5);
+  sim.add(config.sim, "maxSteer", 10, 2000, 5);
   sim.add(config.sim, "minSpeed", 0, 400, 1);
   sim.add(config.sim, "maxSpeed", 10, 800, 1);
   sim.add(config.sim, "speedRecovery", 0.1, 20, 0.1);
   sim.add(config.sim, "maxNeighbors", 1, 128, 1);
   sim.add(config.sim, "wander", 0, 400, 1);
+  sim.add(config.sim, "speedVariance", 0, 0.9, 0.01);
   sim.add(config.sim, "timeScale", 0, 3, 0.05);
+  sim.add(config.sim, "centerWeight", 0, 3, 0.01);
+  sim.add(config.sim, "centerInner", 0, 0.99, 0.01);
 
   const world = gui.addFolder("world");
   world.add(config.world, "areaPerBoid", 100, 6000, 10);
   world.add(config.world, "minViewportScale", 1.05, 3, 0.05);
 
   const mouse = gui.addFolder("mouse (synthetic boid)");
-  mouse.add(config.mouse, "influenceRadius", 10, 600, 1);
+  mouse.add(config.mouse, "influenceRadius", 10, 1000, 1);
   mouse.add(config.mouse, "maxCursorSpeed", 100, 6000, 10);
   mouse.add(config.mouse, "maxWeight", 0, 300, 1);
   mouse.add(config.mouse, "forceBoost", 1, 10, 0.1);
+  mouse.add(config.mouse, "falloffExponent", 0.25, 6, 0.05);
   mouse.add(config.mouse, "velocitySmoothing", 1, 60, 0.5);
 
   const press = gui.addFolder("press (hold)");
@@ -55,6 +59,8 @@ export async function attachDebugPanel(engine: BoidsEngine): Promise<() => void>
   release.add(config.release, "scatterSpeed", 0, 3000, 10);
   release.add(config.release, "edgeFactor", 0, 1, 0.01);
   release.add(config.release, "jitter", 0, Math.PI, 0.01);
+  release.add(config.release, "speedJitter", 0, 1, 0.01);
+  release.add(config.release, "override", 0, 1, 0.01);
 
   const art = gui.addFolder("art");
   art.add(config.art, "size", 1, 60, 0.5);

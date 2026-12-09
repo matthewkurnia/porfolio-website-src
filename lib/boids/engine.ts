@@ -1,4 +1,5 @@
 import type { BoidsConfig, SpriteSheet } from "./config";
+import { spiralFormation } from "./formation";
 import { PointerInput } from "./input";
 import { presentWGSL } from "./shaders/present.wgsl";
 import { renderWGSL } from "./shaders/render.wgsl";
@@ -12,7 +13,7 @@ import {
 
 /** Floats per boid. Must match `struct Boid` in common.wgsl.ts. */
 const BOID_STRIDE_FLOATS = 8;
-const SIM_PARAMS_VEC4S = 11;
+const SIM_PARAMS_VEC4S = 13;
 const VIEW_VEC4S = 6;
 /** Offscreen scene format. Float, so post effects later have headroom. */
 const SCENE_FORMAT: GPUTextureFormat = "rgba16float";
@@ -265,17 +266,26 @@ class WebGPUBoidsEngine implements BoidsEngine {
   // ---------------------------------------------------------------------------
 
   private seedBoids() {
-    const { width, height } = this.computeWorld(window.innerWidth, window.innerHeight);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const world = this.computeWorld(vw, vh);
+    const spawns = spiralFormation({
+      count: this.count,
+      viewportWidth: vw,
+      viewportHeight: vh,
+      worldWidth: world.width,
+      worldHeight: world.height,
+      minSpeed: this.config.sim.minSpeed,
+      maxSpeed: this.config.sim.maxSpeed,
+    });
     const data = new Float32Array(this.count * BOID_STRIDE_FLOATS);
-    const { minSpeed, maxSpeed } = this.config.sim;
     for (let i = 0; i < this.count; i++) {
       const o = i * BOID_STRIDE_FLOATS;
-      const a = Math.random() * Math.PI * 2;
-      const s = minSpeed + Math.random() * (maxSpeed - minSpeed);
-      data[o + 0] = (Math.random() - 0.5) * width;
-      data[o + 1] = (Math.random() - 0.5) * height;
-      data[o + 2] = Math.cos(a) * s;
-      data[o + 3] = Math.sin(a) * s;
+      const b = spawns[i];
+      data[o + 0] = b.x;
+      data[o + 1] = b.y;
+      data[o + 2] = b.vx;
+      data[o + 3] = b.vy;
       data[o + 4] = Math.random(); // seed
       data[o + 5] = Math.random() * 10; // phase
     }
@@ -415,7 +425,7 @@ class WebGPUBoidsEngine implements BoidsEngine {
     f.set([dt, this.time, cfg.sim.maxNeighbors, 0], 8);
     f.set([cfg.sim.visionRadius, cfg.sim.separationRadius, cfg.sim.minSpeed, cfg.sim.maxSpeed], 12);
     f.set([cfg.sim.alignWeight, cfg.sim.cohesionWeight, cfg.sim.separationWeight, cfg.sim.maxSteer], 16);
-    f.set([cfg.sim.wander, cfg.sim.speedRecovery, 0, 0], 20);
+    f.set([cfg.sim.wander, cfg.sim.speedRecovery, cfg.sim.speedVariance, cfg.mouse.falloffExponent], 20);
     f.set([toWorldX(p.x), toWorldY(p.y), p.vx, -p.vy], 24);
     f.set([strength, cfg.mouse.influenceRadius, cfg.mouse.maxWeight, cfg.mouse.forceBoost], 28);
     const pressX = p.released ? p.releaseX : p.x;
@@ -423,6 +433,8 @@ class WebGPUBoidsEngine implements BoidsEngine {
     f.set([toWorldX(pressX), toWorldY(pressY), p.down ? 1 : 0, p.released ? 1 : 0], 32);
     f.set([cfg.press.radius, cfg.press.attractSpeed, cfg.press.attractRate, 0], 36);
     f.set([cfg.release.radius, cfg.release.scatterSpeed, cfg.release.edgeFactor, cfg.release.jitter], 40);
+    f.set([cfg.release.speedJitter, cfg.release.override, 0, 0], 44);
+    f.set([cssW * 0.5, cssH * 0.5, cfg.sim.centerWeight, Math.min(cfg.sim.centerInner, 0.99)], 48);
     this.device.queue.writeBuffer(this.simParamsBuffer, 0, this.simParams);
 
     // ---- View params ----

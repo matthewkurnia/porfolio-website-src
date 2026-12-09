@@ -72,9 +72,16 @@ Each frame, in one command encoder:
 2. **count**: each boid finds its grid cell and takes a slot with `atomicAdd`
 3. **scan**: one-workgroup prefix sum turns the counts into cell start offsets (any cell count)
 4. **scatter**: copies each whole boid into a cell-sorted buffer
-5. **simulate**: each boid checks only the 3×3 cells around it (toroidal wrap), with a neighbour cap so dense clumps can't blow up the cost. Steering is Reynolds-style (alignment, cohesion, inverse-square separation) plus a smooth wander. The result is written back in sorted order, so memory stays mostly sorted from frame to frame.
+5. **simulate**: each boid checks only the 3×3 cells around it (toroidal wrap), with a neighbour cap so dense clumps can't blow up the cost. Steering is Reynolds-style (alignment, cohesion, inverse-square separation) plus a smooth wander. Each boid also gets its own speed range (`sim.speedVariance`) so the flock isn't uniform. A gentle centre bias (`sim.centerWeight`, `sim.centerInner`) keeps most boids on-screen. It's zero in the middle of the screen, ramps up toward the viewport edge, and is at full strength in the off-screen buffer, so it never reads as everyone rushing to the middle. The result is written back in sorted order, so memory stays mostly sorted from frame to frame.
 
 Grid cells are at least `visionRadius` wide, and the grid is resized from the world size every frame, so changing the radius live in the debug panel just works.
+
+### Starting formation
+
+On load, boids spawn in a randomised, deliberately **asymmetric** spiral "galaxy" fitted to the viewport (`lib/boids/formation.ts`):
+- Each of the 2–4 arms rolls its own angle, winding, length, thickness, density falloff and share of boids.
+- The core sits off-centre, a few random clumps form knots along the arms, and a quadratic bend plus two layers of sine warp make the shape lopsided.
+- Boids start orbiting the core, and about 10% are scattered across the world as dust. Flocking then breaks the spiral up over the first few seconds.
 
 ### World and wrapping
 
@@ -84,9 +91,9 @@ World units are CSS pixels, with the origin at the centre of the screen and +y u
 
 The canvas has `pointer-events: none` and sits under the page (`z-index: 0`), so the HTML gets every input as usual. `lib/boids/input.ts` listens on `window` (passive) to see the same events. To keep a press on an element from affecting the boids, add `data-boids-ignore` to it (the debug panel does this).
 
-- **Mouse follow: synthetic boid.** The cursor acts as an extra boid with the cursor's smoothed velocity. Boids within `mouse.influenceRadius` count it in their alignment and cohesion averages with weight `strength × mouse.maxWeight`, where `strength = clamp(cursorSpeed / mouse.maxCursorSpeed, 0, 1)`. At full strength it outweighs a whole neighbourhood, and `mouse.forceBoost` raises the steering gain on top of that. A still cursor has no effect.
+- **Mouse follow: synthetic boid.** The cursor acts as an extra boid with the cursor's smoothed velocity. Boids within `mouse.influenceRadius` count it in their alignment and cohesion averages with weight `strength × falloff × mouse.maxWeight`, where `strength = clamp(cursorSpeed / mouse.maxCursorSpeed, 0, 1)` and `falloff = (1 − dist / radius)^mouse.falloffExponent`, so boids further from the cursor are affected less. At full strength it outweighs a whole neighbourhood, and `mouse.forceBoost` raises the steering gain on top of that. A still cursor has no effect.
 - **Hold:** boids within `press.radius` blend their velocity toward the pointer (`press.attractSpeed`, `press.attractRate`).
-- **Release:** boids within `release.radius` have their velocity *overwritten* on that frame, pointing away from the release point at up to `release.scatterSpeed` (falling to `edgeFactor` at the edge, with `jitter` added). Speeds above `maxSpeed` ease back down (`sim.speedRecovery`) instead of being clamped, so the burst reads clearly. Boids also stretch along their heading while overspeed (`art.speedStretch`).
+- **Release:** boids within `release.radius` get an instant, randomised push away from the release point on that frame: up to `release.scatterSpeed` (falling to `edgeFactor` at the edge), with a random angle (`jitter`) and a random speed cut (`speedJitter`) per boid. `release.override` blends between replacing the boid's velocity (1) and adding the push to it (0). Speeds above `maxSpeed` ease back down (`sim.speedRecovery`) instead of being clamped, so the burst reads clearly. Boids also stretch along their heading while overspeed (`art.speedStretch`).
 - A touch that turns into a scroll (`pointercancel`) cancels the hold without a scatter.
 
 ### Art direction

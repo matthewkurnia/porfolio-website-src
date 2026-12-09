@@ -23,12 +23,14 @@ struct SimParams {
   timing: vec4f,   // x = dt, y = time, z = max neighbours, w = unused
   speeds: vec4f,   // x = vision radius, y = separation radius, z = min speed, w = max speed
   weights: vec4f,  // x = align, y = cohesion, z = separation, w = max steer
-  misc: vec4f,     // x = wander, y = speed recovery, zw = unused
+  misc: vec4f,     // x = wander, y = speed recovery, z = speed variance, w = mouse falloff exponent
   mouse: vec4f,    // xy = synthetic boid pos, zw = synthetic boid vel
   mouseP: vec4f,   // x = strength 0..1, y = influence radius, z = max weight, w = force boost
   press: vec4f,    // xy = pointer pos, z = holding (0/1), w = scatter this frame (0/1)
   pressP: vec4f,   // x = press radius, y = attract speed, z = attract rate, w = unused
-  releaseP: vec4f, // x = release radius, y = scatter speed, z = edge factor, w = jitter
+  releaseP: vec4f, // x = release radius, y = scatter speed, z = edge factor, w = angle jitter
+  releaseQ: vec4f, // x = speed jitter, y = override (0..1), zw = unused
+  center: vec4f,   // xy = viewport half size (px), z = centre weight, w = inner zone
 };
 
 fn hash11(x: u32) -> f32 {

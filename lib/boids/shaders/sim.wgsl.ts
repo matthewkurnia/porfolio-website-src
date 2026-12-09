@@ -147,8 +147,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let maxNeighbors = u32(params.timing.z);
   let vision2 = params.speeds.x * params.speeds.x;
   let sep2 = params.speeds.y * params.speeds.y;
-  let minSpeed = params.speeds.z;
-  let maxSpeed = params.speeds.w;
+  // Per-boid speed range, so not every boid cruises at the same speed.
+  let speedScale = 1.0 + (fract(me.seed * 91.7) - 0.5) * 2.0 * params.misc.z;
+  let minSpeed = params.speeds.z * speedScale;
+  let maxSpeed = params.speeds.w * speedScale;
   let maxSteer = params.weights.w;
 
   // ---- Neighbour gather (3×3 cells, toroidal) ----
@@ -183,7 +185,8 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 
   // ---- Synthetic mouse boid ----
   // It joins the alignment and cohesion averages as one heavily weighted
-  // neighbour. Its weight grows with cursor speed (mouseP.x).
+  // neighbour. Its weight grows with cursor speed (mouseP.x) and fades with
+  // distance: (1 - dist/radius)^exponent.
   var boost = 1.0;
   let strength = params.mouseP.x;
   if (strength > 0.001) {
@@ -191,7 +194,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     let dist = length(d);
     let r = params.mouseP.y;
     if (dist < r) {
-      let falloff = 1.0 - smoothstep(0.5 * r, r, dist);
+      let falloff = pow(1.0 - dist / r, params.misc.w);
       let w = strength * falloff * params.mouseP.z;
       alignSum += params.mouse.zw * w;
       cohSum += d * w;
@@ -207,6 +210,12 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     accel += steer(cohSum / weight, me.vel, maxSpeed, maxSteer) * params.weights.y * boost;
   }
   accel += steer(sepSum, me.vel, maxSpeed, maxSteer) * params.weights.z;
+
+  // Centre bias: none near the middle of the screen, ramping up toward the
+  // viewport edge and full beyond it. World origin is the screen centre.
+  let e = length(me.pos / max(params.center.xy, vec2f(1.0)));
+  let centerT = smoothstep(params.center.w, 1.0, e);
+  accel += steer(-me.pos, me.vel, maxSpeed, maxSteer) * params.center.z * centerT;
 
   // Smooth wander, so the flock never settles into one uniform stream.
   let wa = me.seed * TAU * 13.0
@@ -227,18 +236,24 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     }
   }
 
-  // ---- Release: instant scatter (velocity override) ----
+  // ---- Release: instant, randomised push away from the pointer ----
   if (params.press.w > 0.5) {
     let d = wrapDelta(params.press.xy, me.pos, worldSize);
     let dist = length(d);
     let r = params.releaseP.x;
     if (dist < r) {
-      let rnd = hash11(bitcast<u32>(me.seed) ^ bitcast<u32>(time));
+      let h = bitcast<u32>(me.seed) ^ bitcast<u32>(time);
+      let rndAngle = hash11(h);
+      let rndSpeed = hash11(h ^ 0x9e3779b9u);
       var dir = vec2f(cos(me.seed * TAU), sin(me.seed * TAU));
       if (dist > 1e-3) { dir = d / dist; }
-      dir = rotate(dir, (rnd - 0.5) * 2.0 * params.releaseP.w);
-      let speed = params.releaseP.y * mix(1.0, params.releaseP.z, dist / r);
-      me.vel = dir * speed;
+      dir = rotate(dir, (rndAngle - 0.5) * 2.0 * params.releaseP.w);
+      let speed = params.releaseP.y
+                * mix(1.0, params.releaseP.z, dist / r)
+                * (1.0 - params.releaseQ.x * rndSpeed);
+      let push = dir * speed;
+      // Blend between replacing the velocity and adding to it.
+      me.vel = mix(me.vel + push, push, params.releaseQ.y);
     }
   }
 
