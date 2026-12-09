@@ -5,9 +5,9 @@ Next.js 16 (App Router) + TypeScript, with Bun as the package manager and script
 ## Commands
 
 - `bun dev`: dev server (http://localhost:3000, add `?debug` for the boids tuning panel)
-- `bun run typecheck` · `bun run lint` (oxlint) · `bun run format` / `bun run format:check` (oxfmt) · `bun run build`
+- `bun run typecheck` · `bun run lint` (oxlint) · `bun run format` / `bun run format:check` (oxfmt) · `bun run knip` (unused files, exports and dependencies) · `bun run build`
 
-Run typecheck, lint and format:check before committing.
+Run typecheck, lint, format:check and knip before committing.
 
 ## Formatting
 

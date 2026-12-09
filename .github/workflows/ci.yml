@@ -14,7 +14,7 @@ env:
 
 jobs:
   style:
-    name: Style (format + lint)
+    name: Style
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,9 +28,10 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run format:check
       - run: bun run lint
+      - run: bun run knip
 
   build:
-    name: Build (typecheck + next build)
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -27,6 +27,7 @@ bun run lint          # oxlint
 bun run format        # oxfmt: format everything in place
 bun run format:check  # oxfmt: check only (CI)
 bun run typecheck     # tsc --noEmit
+bun run knip          # knip: unused files, exports and dependencies
 ```
 
 ### Browser support

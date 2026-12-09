@@ -9,7 +9,8 @@
         "lint": "oxlint",
         "typecheck": "tsc --noEmit",
         "format": "oxfmt",
-        "format:check": "oxfmt --check"
+        "format:check": "oxfmt --check",
+        "knip": "bun --bun x knip"
     },
     "dependencies": {
         "lil-gui": "^0.21.0",
@@ -22,6 +23,7 @@
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
         "@webgpu/types": "^0.1.74",
+        "knip": "^6.54.0",
         "oxfmt": "^0.82.0",
         "oxlint": "^1.97.0",
         "typescript": "~6.0.0"

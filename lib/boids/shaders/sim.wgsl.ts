@@ -15,7 +15,7 @@ import { commonWGSL } from "./common.wgsl";
  */
 
 export const WORKGROUP_SIZE = 64;
-export const SCAN_WORKGROUP_SIZE = 256;
+const SCAN_WORKGROUP_SIZE = 256;
 
 export const countWGSL = /* wgsl */ `
 ${commonWGSL}
