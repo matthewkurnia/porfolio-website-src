@@ -137,7 +137,10 @@ export interface BoidsConfig {
         sizeJitter: number;
         /** Length/width ratio of the quad. */
         aspect: number;
-        /** Stretch along the heading per unit of speed above maxSpeed, e.g. after a scatter (0 = none). */
+        /**
+         * Stretch along the heading per unit of speed above maxSpeed, e.g. after
+         * a scatter (0 = none).
+         */
         speedStretch: number;
         /** Animation frames per second at cruising speed. */
         fps: number;

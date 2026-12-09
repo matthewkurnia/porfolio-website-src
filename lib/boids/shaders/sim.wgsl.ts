@@ -219,7 +219,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 
     // Smooth wander, so the flock never settles into one uniform stream.
     let wa = me.seed * TAU * 13.0
-                  + 2.5 * sin(time * (0.3 + 0.5 * fract(me.seed * 7.31)) + me.seed * 31.0);
+        + 2.5 * sin(time * (0.3 + 0.5 * fract(me.seed * 7.31)) + me.seed * 31.0);
     accel += vec2f(cos(wa), sin(wa)) * params.misc.x;
 
     me.vel += accel * dt;
@@ -249,8 +249,8 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
             if (dist > 1e-3) { dir = d / dist; }
             dir = rotate(dir, (rndAngle - 0.5) * 2.0 * params.releaseP.w);
             let speed = params.releaseP.y
-                                * mix(1.0, params.releaseP.z, dist / r)
-                                * (1.0 - params.releaseQ.x * rndSpeed);
+                * mix(1.0, params.releaseP.z, dist / r)
+                * (1.0 - params.releaseQ.x * rndSpeed);
             let push = dir * speed;
             // Blend between replacing the velocity and adding to it.
             me.vel = mix(me.vel + push, push, params.releaseQ.y);

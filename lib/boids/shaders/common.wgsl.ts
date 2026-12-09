@@ -2,7 +2,8 @@
  * WGSL shared by the simulation and render shaders.
  *
  * Keep `Boid` in step with BOID_STRIDE_FLOATS in engine.ts, and `SimParams`
- * in step with writeSimParams() in engine.ts.
+ * in step with SIM_PARAMS_VEC4S and the packing in frame() in engine.ts
+ * (the "Input → sim params" block).
  */
 export const commonWGSL = /* wgsl */ `
 struct Boid {
@@ -23,7 +24,8 @@ struct SimParams {
     timing: vec4f,   // x = dt, y = time, z = max neighbours, w = unused
     speeds: vec4f,   // x = vision radius, y = separation radius, z = min speed, w = max speed
     weights: vec4f,  // x = align, y = cohesion, z = separation, w = max steer
-    misc: vec4f,     // x = wander, y = speed recovery, z = speed variance, w = mouse falloff exponent
+    misc: vec4f,     // x = wander, y = speed recovery, z = speed variance,
+                     // w = mouse falloff exponent
     mouse: vec4f,    // xy = synthetic boid pos, zw = synthetic boid vel
     mouseP: vec4f,   // x = strength 0..1, y = influence radius, z = max weight, w = force boost
     press: vec4f,    // xy = pointer pos, z = holding (0/1), w = scatter this frame (0/1)

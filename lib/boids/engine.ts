@@ -35,9 +35,19 @@ export interface BoidsEngine {
  * Creates the WebGPU boids engine on `canvas`. Resolves to null when WebGPU
  * isn't available, so the caller can simply skip the background.
  */
+export interface CreateBoidsEngineOptions {
+    /**
+     * Called if the GPU device is lost (driver reset, GPU removed, etc.).
+     * The engine has already stopped by then; the caller should destroy it and
+     * can try creating a new one.
+     */
+    onLost?: (message: string) => void;
+}
+
 export async function createBoidsEngine(
     canvas: HTMLCanvasElement,
     config: BoidsConfig,
+    options: CreateBoidsEngineOptions = {},
 ): Promise<BoidsEngine | null> {
     if (typeof navigator === "undefined" || !navigator.gpu) {
         console.info("[boids] WebGPU not available; skipping background.");
@@ -54,8 +64,13 @@ export async function createBoidsEngine(
         device.destroy();
         return null;
     }
-    const sprite = await loadSpriteTexture(device, config.art.sprite);
-    return new WebGPUBoidsEngine(canvas, device, context, sprite, config);
+    try {
+        const sprite = await loadSpriteTexture(device, config.art.sprite);
+        return new WebGPUBoidsEngine(canvas, device, context, sprite, config, options);
+    } catch (err) {
+        device.destroy();
+        throw err;
+    }
 }
 
 class WebGPUBoidsEngine implements BoidsEngine {
@@ -118,13 +133,16 @@ class WebGPUBoidsEngine implements BoidsEngine {
         private readonly context: GPUCanvasContext,
         private readonly spriteTexture: GPUTexture,
         readonly config: BoidsConfig,
+        private readonly options: CreateBoidsEngineOptions,
     ) {
         this.count = config.count;
         this.format = navigator.gpu.getPreferredCanvasFormat();
-        context.configure({ device, format: this.format, alphaMode: "opaque" });
-
         device.lost.then((info) => {
-            if (info.reason !== "destroyed") console.warn("[boids] GPU device lost:", info.message);
+            if (info.reason === "destroyed" || this.destroyed) return;
+            console.warn("[boids] GPU device lost:", info.message);
+            // Stop submitting work to the dead device, and let the owner recover.
+            this.stop();
+            this.options.onLost?.(info.message);
         });
         device.addEventListener("uncapturederror", (e) => {
             console.error("[boids] WebGPU error:", (e as GPUUncapturedErrorEvent).error.message);
@@ -254,6 +272,10 @@ class WebGPUBoidsEngine implements BoidsEngine {
 
     start() {
         if (this.running || this.destroyed) return;
+        // Configure here rather than in the constructor: in React Strict Mode
+        // two engines can be created for the same canvas, and the one that
+        // starts last must own it.
+        this.context.configure({ device: this.device, format: this.format, alphaMode: "opaque" });
         this.running = true;
         this.lastNow = performance.now();
         this.rafId = requestAnimationFrame(this.frame);
@@ -269,15 +291,18 @@ class WebGPUBoidsEngine implements BoidsEngine {
         this.stop();
         this.destroyed = true;
         this.input.destroy();
-        this.context.unconfigure();
+        // No context.unconfigure(): the canvas may already belong to a newer
+        // engine (Strict Mode), and unconfiguring would blank it.
         this.device.destroy();
     }
 
     // ---------------------------------------------------------------------------
 
     private seedBoids() {
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
+        // Same size source as every frame (syncCanvasSize), so the spiral fits
+        // what's actually drawn, e.g. with the mobile URL bar showing.
+        const vw = this.canvas.clientWidth || window.innerWidth;
+        const vh = this.canvas.clientHeight || window.innerHeight;
         const world = this.computeWorld(vw, vh);
         const spawns = spiralFormation({
             count: this.count,
@@ -411,9 +436,14 @@ class WebGPUBoidsEngine implements BoidsEngine {
         this.stats.worldWidth = world.width;
         this.stats.worldHeight = world.height;
 
-        // Grid: cells at least `visionRadius` wide, and at least 3 per axis so the
-        // 3×3 search never visits the same cell twice across the wrap.
-        const vision = Math.max(1, cfg.sim.visionRadius);
+        // Grid: cells at least `vision` wide, and at least 3 per axis so the 3×3
+        // search never visits the same cell twice across the wrap. With 3 cells
+        // a cell is world/3 wide, so vision is capped there: a radius larger
+        // than a cell would miss neighbours outside the 3×3 block.
+        const vision = Math.max(
+            1,
+            Math.min(cfg.sim.visionRadius, world.width / 3, world.height / 3),
+        );
         const cols = Math.max(3, Math.floor(world.width / vision));
         const rows = Math.max(3, Math.floor(world.height / vision));
         const numCells = cols * rows;
@@ -436,7 +466,12 @@ class WebGPUBoidsEngine implements BoidsEngine {
         u.set([cols, rows, numCells, this.count], 4);
         f.set([dt, this.time, cfg.sim.maxNeighbors, 0], 8);
         f.set(
-            [cfg.sim.visionRadius, cfg.sim.separationRadius, cfg.sim.minSpeed, cfg.sim.maxSpeed],
+            [
+                vision,
+                Math.min(cfg.sim.separationRadius, vision),
+                cfg.sim.minSpeed,
+                cfg.sim.maxSpeed,
+            ],
             12,
         );
         f.set(
@@ -575,7 +610,11 @@ class WebGPUBoidsEngine implements BoidsEngine {
 async function loadSpriteTexture(device: GPUDevice, sheet: SpriteSheet): Promise<GPUTexture> {
     let base: CanvasImageSource & { width: number; height: number };
     if (typeof sheet.source === "string") {
-        const blob = await (await fetch(sheet.source)).blob();
+        const res = await fetch(sheet.source);
+        if (!res.ok) {
+            throw new Error(`Sprite sheet ${sheet.source}: HTTP ${res.status}`);
+        }
+        const blob = await res.blob();
         base = await createImageBitmap(blob, { premultiplyAlpha: "none" });
     } else {
         base = sheet.source();
