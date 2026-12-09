@@ -13,40 +13,40 @@ import { createBoidsEngine, type BoidsEngine } from "@/lib/boids/engine";
  * background shows through.
  */
 export default function BoidsBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
 
-    let cancelled = false;
-    let engine: BoidsEngine | null = null;
-    let detachDebug: (() => void) | undefined;
+        let cancelled = false;
+        let engine: BoidsEngine | null = null;
+        let detachDebug: (() => void) | undefined;
 
-    createBoidsEngine(canvas, createDefaultConfig())
-      .then(async (e) => {
-        if (!e) return;
-        if (cancelled) {
-          e.destroy();
-          return;
-        }
-        engine = e;
-        e.start();
-        canvas.dataset.ready = "true";
+        createBoidsEngine(canvas, createDefaultConfig())
+            .then(async (e) => {
+                if (!e) return;
+                if (cancelled) {
+                    e.destroy();
+                    return;
+                }
+                engine = e;
+                e.start();
+                canvas.dataset.ready = "true";
 
-        if (new URLSearchParams(window.location.search).has("debug")) {
-          const { attachDebugPanel } = await import("@/lib/boids/debug");
-          if (!cancelled) detachDebug = await attachDebugPanel(e);
-        }
-      })
-      .catch((err) => console.error("[boids] failed to start:", err));
+                if (new URLSearchParams(window.location.search).has("debug")) {
+                    const { attachDebugPanel } = await import("@/lib/boids/debug");
+                    if (!cancelled) detachDebug = await attachDebugPanel(e);
+                }
+            })
+            .catch((err) => console.error("[boids] failed to start:", err));
 
-    return () => {
-      cancelled = true;
-      detachDebug?.();
-      engine?.destroy();
-    };
-  }, []);
+        return () => {
+            cancelled = true;
+            detachDebug?.();
+            engine?.destroy();
+        };
+    }, []);
 
-  return <canvas ref={canvasRef} className="boids-canvas" aria-hidden="true" />;
+    return <canvas ref={canvasRef} className="boids-canvas" aria-hidden="true" />;
 }

@@ -22,21 +22,21 @@ export const artWGSL = /* wgsl */ `
 // corner in unit quad space ([-0.5, 0.5]²). Return the moved corner. Use this
 // for procedural deformation (bend into turns, squash/stretch, wobble...).
 fn artVertex(local: vec2f, corner: vec2f, boid: Boid, view: View) -> vec2f {
-  return local;
+    return local;
 }
 
 // Frame selection for frame-by-frame sprite animation. The default plays
 // the sheet in a loop, offset per boid so they don't flap in sync.
 fn artFrame(boid: Boid, view: View) -> u32 {
-  let frameCount = u32(view.sprite.z);
-  let f = floor(boid.phase * view.sprite.w + boid.seed * view.sprite.z);
-  return u32(f) % frameCount;
+    let frameCount = u32(view.sprite.z);
+    let f = floor(boid.phase * view.sprite.w + boid.seed * view.sprite.z);
+    return u32(f) % frameCount;
 }
 
 // Fragment hook. 'texel' is the premultiplied sprite sample. Return
 // premultiplied RGBA. The sheet is white, so it takes the tint.
 fn artFragment(texel: vec4f, in: BoidVaryings, view: View) -> vec4f {
-  let tint = mix(view.colorA, view.colorB, in.seed);
-  return vec4f(texel.rgb * tint.rgb, texel.a) * tint.a;
+    let tint = mix(view.colorA, view.colorB, in.seed);
+    return vec4f(texel.rgb * tint.rgb, texel.a) * tint.a;
 }
 `;

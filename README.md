@@ -6,7 +6,7 @@ The landing page has an interactive **boids** flock behind the HTML. It's simula
 
 ## Running locally
 
-Requirements: [Bun](https://bun.sh) (package manager + script runner). Next.js itself still runs on Node.js ≥ 20.9; Node ≥ 22.13 avoids engine warnings from ESLint.
+Requirements: [Bun](https://bun.sh) (package manager + script runner). Next.js itself still runs on Node.js ≥ 20.9.
 
 ```bash
 bun install
@@ -21,10 +21,12 @@ Open http://localhost:3000.
 Other scripts:
 
 ```bash
-bun run build      # production build
-bun run start      # serve the production build
-bun run lint       # eslint
-bun run typecheck  # tsc --noEmit
+bun run build         # production build
+bun run start         # serve the production build
+bun run lint          # oxlint
+bun run format        # oxfmt: format everything in place
+bun run format:check  # oxfmt: check only (CI)
+bun run typecheck     # tsc --noEmit
 ```
 
 ### Browser support
@@ -79,6 +81,7 @@ Grid cells are at least `visionRadius` wide, and the grid is resized from the wo
 ### Starting formation
 
 On load, boids spawn in a randomised, deliberately **asymmetric** spiral "galaxy" fitted to the viewport (`lib/boids/formation.ts`):
+
 - Each of the 2–4 arms rolls its own angle, winding, length, thickness, density falloff and share of boids.
 - The core sits off-centre, a few random clumps form knots along the arms, and a quadratic bend plus two layers of sine warp make the shape lopsided.
 - Boids start orbiting the core, and about 10% are scattered across the world as dust. Flocking then breaks the spiral up over the first few seconds.

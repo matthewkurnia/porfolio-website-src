@@ -1,39 +1,39 @@
 :root {
-  /* Keep --bg in step with config.art.background so there's no flash before WebGPU starts. */
-  --bg: #0e0f12;
-  --fg: #ecebe6;
-  --muted: #9aa0a8;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* Keep --bg in step with config.art.background so there's no flash before WebGPU starts. */
+    --bg: #0e0f12;
+    --fg: #ecebe6;
+    --muted: #9aa0a8;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 html,
 body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
 }
 
 a {
-  color: inherit;
+    color: inherit;
 }
 
 /* The boids canvas sits behind all page content and never takes pointer events. */
 .boids-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  /* lvh: stays the same size when the mobile URL bar shows or hides */
-  height: 100lvh;
-  z-index: 0;
-  pointer-events: none;
-  display: block;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    /* lvh: stays the same size when the mobile URL bar shows or hides */
+    height: 100lvh;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
 }

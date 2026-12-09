@@ -1,56 +1,56 @@
 .main {
-  position: relative;
-  z-index: 1;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2rem;
-  padding: clamp(1.5rem, 6vw, 6rem);
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2rem;
+    padding: clamp(1.5rem, 6vw, 6rem);
 }
 
 .hero {
-  max-width: 40rem;
+    max-width: 40rem;
 }
 
 .name {
-  margin: 0;
-  font-size: clamp(2.5rem, 8vw, 5.5rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
 }
 
 .tagline {
-  margin: 1rem 0 0;
-  font-size: clamp(1rem, 2vw, 1.25rem);
-  color: var(--muted);
+    margin: 1rem 0 0;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--muted);
 }
 
 .contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
 }
 
 .contact a {
-  text-decoration: none;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 0.1em;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.1em;
 }
 
 .contact a:hover {
-  color: var(--muted);
+    color: var(--muted);
 }
 
 .hint {
-  position: absolute;
-  bottom: 1.5rem;
-  left: clamp(1.5rem, 6vw, 6rem);
-  margin: 0;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  opacity: 0.6;
-  user-select: none;
+    position: absolute;
+    bottom: 1.5rem;
+    left: clamp(1.5rem, 6vw, 6rem);
+    margin: 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    opacity: 0.6;
+    user-select: none;
 }
