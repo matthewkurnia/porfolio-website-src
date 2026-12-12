@@ -20,7 +20,7 @@ Fuck it lets go with casual with a bit of flare. I'm not tryna be average. I wan
 
 ### Third person blurb
 
-<!-- 
+<!--
 #### Unserious
 
 Matthew Kurnia is a creative that found himself in a somewhat un-creative software engineering job. -> negativity. Lets not approach this negatively. That is a bad state of mind and way of viewing things. -->
@@ -39,7 +39,7 @@ I've also always had a fascination with technology. I was lucky enough to have s
 
 ## Selected works
 
-<!-- 
+<!--
 How do I structure a case study? This is what gemini has said:
 - Hook & overview
 - Brief/context/problem
@@ -69,6 +69,7 @@ Frame this in a story.
 Reading code is most of my day now.
 
 highlight reel of design decisions I made:
+
 - PR stack view
 - Gradients
 - Notifications for build checks
@@ -95,6 +96,7 @@ Needs work.
 Visual references, mood board, design decisions.
 
 What do we talk about here?
+
 - Wanted to explore what brutalist graphic design would look like in a video game.
 - Lets talk about visual development & design
 - Research I did into graphic design, different types of fonts, design elements.
